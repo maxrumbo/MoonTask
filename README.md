@@ -3,6 +3,7 @@
   <p><strong>Simple Task Management App</strong> — Next.js, FastAPI, PostgreSQL & Gemini AI Assistant</p>
   <p><sub>Technical Test — Fullstack Developer Intern (Moonlay Technologies)</sub></p>
   <p>
+    <a href="#tampilan-aplikasi">Tampilan</a> •
     <a href="#arsitektur-sistem">Arsitektur</a> •
     <a href="#entity-relationship-diagram-erd">ERD</a> •
     <a href="#cara-menjalankan">Cara Menjalankan</a> •
@@ -11,6 +12,40 @@
     <a href="#pengujian">Pengujian</a>
   </p>
 </div>
+
+---
+
+## Tampilan Aplikasi
+
+<div align="center">
+  <img src="./docs/screenshots/dashboard-board.png" alt="MoonTask Dashboard Kanban Board" width="100%" /><br />
+  <sub><strong>Dashboard Kanban Board</strong> — Overview Panel dengan <em>segmented progress bar</em>, kontrol filter, dan papan 3 kolom drag-and-drop.</sub>
+</div>
+
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/login.png" alt="MoonTask Login Page" width="100%" /><br />
+      <sub><strong>Halaman Masuk</strong> — Autentikasi JWT, toggle EN/ID, &amp; tombol isi akun demo cepat.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/dashboard-chat.png" alt="MoonAsk AI Assistant" width="100%" /><br />
+      <sub><strong>MoonAsk (AI Chatbot)</strong> — Menjawab pertanyaan tugas langsung dari PostgreSQL.</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Lihat Tampilan Mode Daftar (List View)</strong></summary>
+
+<div align="center">
+  <img src="./docs/screenshots/dashboard-list.png" alt="MoonTask Dashboard List View" width="100%" /><br />
+  <sub><strong>List View Responsif</strong> — Tabel tugas lengkap dengan ubah status inline, penanda terlambat, dan penanggung jawab.</sub>
+</div>
+
+</details>
 
 ---
 
@@ -34,7 +69,7 @@ flowchart LR
 | **MoonTask Web** | `frontend/`   | `http://localhost:3000` | Next.js 15 (App Router), TypeScript, Tailwind CSS v4 — Auth, Board &amp; List, i18n EN/ID, Chat UI          |
 | **MoonTask API** | `backend/`    | `http://localhost:8000` | Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PyJWT — CRUD Task, Users, Auth JWT, AI Chatbot               |
 | **Database**     | Docker (`db`) | `localhost:5432`        | PostgreSQL 16 — Skema migrasi Alembic + seeder otomatis                                                     |
-| **Dokumentasi**  | `docs/`       | —                        | ERD (`moontask-erd.png` &amp; `.dbml`) dan Postman Collection (`moontask-api.postman_collection.json`) |
+| **Dokumentasi**  | `docs/`       | —                        | ERD (`moontask-erd.png` &amp; `.dbml`), Postman Collection, dan `screenshots/` UI |
 
 ```text
 MoonTask/
@@ -59,7 +94,7 @@ MoonTask/
 | **Autentikasi &amp; Demo Cepat:** Login &amp; Register tervalidasi (syarat sandi min. 8 karakter) + 1 tombol isi akun demo.                          | **Arsitektur Berlapis:** Pemisahan `routes → services → repositories → models` dengan PyJWT + `bcrypt` &amp; Pydantic v2.                             |
 | **Overview Panel &amp; Progress Bar:** Satu kartu ringkasan progres tugas dengan *segmented progress bar* &amp; metrik fase bulan.                         | **CRUD Task &amp; Anti N+1:** 12 endpoint REST, filter server-side (`status`, `assignee_id`, `search`), `PUT` dukung `null`, &amp; `joinedload`. |
 | **Kanban Board &amp; List View:** Drag-and-drop 3 kolom di desktop, tab status ringkas di mobile, tabel responsif, &amp; dropdown assignee dari API. | **Migrasi &amp; Seeder Otomatis:** Skema PostgreSQL lewat Alembic (`task_status` enum, `date`, FK `SET NULL`, 3 index) + seeder idempotent.            |
-| **Dwibahasa (EN / ID) &amp; Dialog Rapi:** Lokalisasi natural Inggris/Indonesia, dialog native `<dialog>`, dan widget **Asisten MoonTask**.  | **AI Chatbot Function Calling:** Query PostgreSQL read-only via SDK `google-genai` dengan konteks tanggal `Asia/Jakarta`.                                |
+| **Dwibahasa (EN / ID) &amp; Dialog Rapi:** Lokalisasi natural Inggris/Indonesia, dialog native `<dialog>`, dan widget **MoonAsk**.  | **AI Chatbot Function Calling:** Query PostgreSQL read-only via SDK `google-genai` dengan konteks tanggal `Asia/Jakarta`.                                |
 
 </details>
 
