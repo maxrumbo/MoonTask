@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #edf1f7;
+  --bg-surface: #ffffff;
+  --ink-primary: #162033;
+  --ink-secondary: #5a677d;
+  --ink-muted: #7b879c;
+  --accent-moon: #3b4b75;
+  --accent-moon-hover: #2c3a5e;
+  --accent-moon-soft: #e8eef8;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(58% 42% at 50% -8%, rgba(64, 86, 134, 0.42) 0%, rgba(125, 148, 194, 0.2) 42%, rgba(237, 241, 247, 0) 76%),
+    radial-gradient(38% 32% at 86% 4%, rgba(140, 162, 206, 0.22) 0%, rgba(237, 241, 247, 0) 70%);
+  background-attachment: fixed;
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 30px rgba(27, 42, 74, 0.06), 0 1px 2px rgba(27, 42, 74, 0.04);
+}
+
+.moon-metric-card {
+  background:
+    radial-gradient(95% 110% at 98% 96%, rgba(59, 75, 117, 0.34) 0%, rgba(128, 149, 189, 0.18) 44%, rgba(255, 255, 255, 0.92) 84%),
+    linear-gradient(135deg, #ffffff 0%, #f3f6fc 58%, #dfe7f5 100%);
+  border: none;
+  box-shadow: 0 6px 20px rgba(27, 42, 74, 0.06);
+}
+
+.task-row-todo {
+  background: rgba(244, 247, 252, 0.9);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.task-row-todo:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(22, 32, 51, 0.06);
+}
+
+.task-row-inprogress {
+  background: rgba(233, 240, 252, 0.92);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.task-row-inprogress:hover {
+  background: #f5f9ff;
+  box-shadow: 0 4px 16px rgba(45, 57, 88, 0.08);
+}
+
+.task-row-done {
+  background: rgba(248, 250, 252, 0.85);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.task-row-done:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(22, 32, 51, 0.045);
+}
+
+.column-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+/* Native modal dialog scroll containment & backdrop */
+@layer base {
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-height: calc(100dvh - 2rem);
+    overflow: visible;
+  }
+
+  dialog::backdrop {
+    background: rgba(22, 32, 51, 0.42);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Responsive data table with container query stacking */
+.task-table-region {
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+@container (width < 680px) {
+  .task-table thead {
+    display: none;
+  }
+
+  .task-table,
+  .task-table tbody,
+  .task-table tr,
+  .task-table th,
+  .task-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .task-table tr {
+    border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+    padding: 0.875rem 1rem;
+  }
+
+  .task-table td,
+  .task-table tbody th {
+    padding: 0.25rem 0;
+    border: none;
+  }
+
+  .task-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--ink-secondary);
+    margin-inline-end: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
