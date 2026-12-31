@@ -1,0 +1,1563 @@
+{
+  "info": {
+    "name": "MoonTask API",
+    "description": "REST API Collection for MoonTask — Simple Task Management App (Moonlay Technologies Technical Test).\n\n## Quick Start\n1. Ensure the API is running at `{{base_url}}` (default `http://localhost:8000`).\n2. Run **Auth → Login** — the test script automatically saves `{{token}}`.\n3. Run **Tasks → Create Task** — automatically saves `{{task_id}}` for Get/Update/Patch/Delete.\n4. You can also click **Run collection** to verify every endpoint in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Verify API and PostgreSQL database connectivity. No auth required.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/health"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\",\n  \"database\": \"ok\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Database is ok', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "  pm.expect(json.database).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a new account and return a JWT token. Uses Postman `{{$timestamp}}` so repeated runs never collide.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"username\": \"tester_{{$timestamp}}\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Dewi Lestari\",\n  \"username\": \"dewi\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"<jwt-access-token>\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"user\": {\n    \"id\": 5,\n    \"name\": \"Dewi Lestari\",\n    \"username\": \"sample_user_1798725257\",\n    \"created_at\": \"2026-12-31T13:54:17.879329Z\"\n  }\n}"
+            },
+            {
+              "name": "409 Conflict — Username Taken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Admin Clone\",\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Username is already taken\"\n}"
+            },
+            {
+              "name": "422 Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"A\",\n  \"username\": \"bad user!\",\n  \"password\": \"123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"string_too_short\",\n      \"loc\": [\n        \"body\",\n        \"name\"\n      ],\n      \"msg\": \"String should have at least 2 characters\",\n      \"input\": \"A\",\n      \"ctx\": {\n        \"min_length\": 2\n      }\n    },\n    {\n      \"type\": \"value_error\",\n      \"loc\": [\n        \"body\",\n        \"username\"\n      ],\n      \"msg\": \"Value error, Username may only contain letters, numbers, underscores, and dots\",\n      \"input\": \"bad user!\",\n      \"ctx\": {\n        \"error\": {}\n      }\n    },\n    {\n      \"type\": \"string_too_short\",\n      \"loc\": [\n        \"body\",\n        \"password\"\n      ],\n      \"msg\": \"String should have at least 8 characters\",\n      \"input\": \"123\",\n      \"ctx\": {\n        \"min_length\": 8\n      }\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns JWT token and user', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.user.password_hash).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticate with demo credentials (`admin` / `password123`) and automatically store `{{token}}` for subsequent requests.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Login Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"<jwt-access-token>\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Admin\",\n    \"username\": \"admin\",\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized — Wrong Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrongpassword\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Invalid username or password\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.access_token);",
+                  "pm.test('Token saved to collection variable', () => {",
+                  "  pm.expect(json.access_token).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Return the authenticated user's profile."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/me"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Admin\",\n  \"username\": \"admin\",\n  \"created_at\": \"2026-12-31T13:52:10.681302Z\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/me"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Authentication required\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns admin user', () => {",
+                  "  pm.expect(pm.response.json().username).to.eql('admin');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users (Assignee Dropdown)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "List all registered users sorted by name for the assignee dropdown."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/users"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Admin\",\n    \"username\": \"admin\",\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Andi Wijaya\",\n    \"username\": \"andi\",\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"username\": \"budi\",\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\"\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Dewi Lestari\",\n    \"username\": \"sample_user_1798725257\",\n    \"created_at\": \"2026-12-31T13:54:17.879329Z\"\n  }\n]"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/users"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Authentication required\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns array of users without password_hash', () => {",
+                  "  const users = pm.response.json();",
+                  "  pm.expect(users).to.be.an('array').and.have.length.at.least(4);",
+                  "  pm.expect(users[0].password_hash).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List All Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "Get all tasks with joined assignee summary, ordered by deadline."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 3,\n    \"title\": \"Implement JWT Authentication\",\n    \"description\": \"Build register, login, and bearer token verification middleware.\",\n    \"status\": \"Done\",\n    \"deadline\": \"2026-12-28\",\n    \"assignee_id\": 1,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Admin\",\n      \"username\": \"admin\"\n    },\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\",\n    \"updated_at\": \"2026-12-31T13:52:10.681302Z\"\n  },\n  {\n    \"id\": 4,\n    \"title\": \"Fix Login Session Redirect\",\n    \"description\": \"Ensure invalid login credentials show inline errors without reloading.\",\n    \"status\": \"Todo\",\n    \"deadline\": \"2026-12-29\",\n    \"assignee_id\": 4,\n    \"assignee\": {\n      \"id\": 4,\n      \"name\": \"Andi Wijaya\",\n      \"username\": \"andi\"\n    },\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\",\n    \"updated_at\": \"2026-12-31T13:52:10.681302Z\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns seeded tasks', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array').and.have.length.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks?status=In Progress&search=API",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "In Progress"
+                },
+                {
+                  "key": "search",
+                  "value": "API"
+                }
+              ]
+            },
+            "description": "Filter tasks by `status`, `assignee_id`, and/or `search` keyword."
+          },
+          "response": [
+            {
+              "name": "200 OK — Filtered",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks?status=In%20Progress&search=API"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Finalize API Documentation\",\n    \"description\": \"Verify all Postman examples, error responses, and environment variables.\",\n    \"status\": \"In Progress\",\n    \"deadline\": \"2026-12-31\",\n    \"assignee_id\": 2,\n    \"assignee\": {\n      \"id\": 2,\n      \"name\": \"Budi Santoso\",\n      \"username\": \"budi\"\n    },\n    \"created_at\": \"2026-12-31T13:52:10.681302Z\",\n    \"updated_at\": \"2026-12-31T13:52:10.681302Z\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items have status In Progress', () => {",
+                  "  pm.response.json().forEach(t => pm.expect(t.status).to.eql('In Progress'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "Create a new task. Automatically saves `{{task_id}}` for subsequent Get, Update, Patch Status, and Delete requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Verify Postman Documentation\",\n  \"description\": \"Test all MoonTask endpoints with saved examples.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Verify Postman Documentation\",\n  \"description\": \"Test all MoonTask endpoints with saved examples.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 11,\n  \"title\": \"Verify Postman Documentation\",\n  \"description\": \"Test all MoonTask endpoints with saved examples.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": 2,\n  \"assignee\": {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"username\": \"budi\"\n  },\n  \"created_at\": \"2026-12-31T13:54:19.742363Z\",\n  \"updated_at\": \"2026-12-31T13:54:19.742363Z\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Content — Unknown Assignee",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Invalid Assignee Task\",\n  \"assignee_id\": 99999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Assignee with id 99999 does not exist\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('task_id', String(json.id));",
+                  "pm.test('Task created with assignee', () => {",
+                  "  pm.expect(json.title).to.eql('Verify Postman Documentation');",
+                  "  pm.expect(json.assignee).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Retrieve a single task by ID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/{{task_id}}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 11,\n  \"title\": \"Verify Postman Documentation\",\n  \"description\": \"Test all MoonTask endpoints with saved examples.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": 2,\n  \"assignee\": {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"username\": \"budi\"\n  },\n  \"created_at\": \"2026-12-31T13:54:19.742363Z\",\n  \"updated_at\": \"2026-12-31T13:54:19.742363Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/99999"
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Task not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID matches task_id', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('task_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Task (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Replace all editable fields of a task. Explicit `null` values clear `description`, `deadline`, or `assignee_id`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Verify Postman Documentation (Updated)\",\n  \"description\": \"Updated details and cleared assignee.\",\n  \"status\": \"In Progress\",\n  \"deadline\": null,\n  \"assignee_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/{{task_id}}"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Verify Postman Documentation (Updated)\",\n  \"description\": \"Updated details and cleared assignee.\",\n  \"status\": \"In Progress\",\n  \"deadline\": null,\n  \"assignee_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 11,\n  \"title\": \"Verify Postman Documentation (Updated)\",\n  \"description\": \"Updated details and cleared assignee.\",\n  \"status\": \"In Progress\",\n  \"deadline\": null,\n  \"assignee_id\": null,\n  \"assignee\": null,\n  \"created_at\": \"2026-12-31T13:54:19.742363Z\",\n  \"updated_at\": \"2026-12-31T13:54:19.922203Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/99999"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Verify Postman Documentation (Updated)\",\n  \"description\": \"Updated details and cleared assignee.\",\n  \"status\": \"In Progress\",\n  \"deadline\": null,\n  \"assignee_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Task not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Task updated and assignee cleared', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('In Progress');",
+                  "  pm.expect(json.assignee).to.be.null;",
+                  "  pm.expect(json.deadline).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Task Status (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/{{task_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{task_id}}",
+                "status"
+              ]
+            },
+            "description": "Quickly update only a task's status (`Todo`, `In Progress`, `Done`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/{{task_id}}/status"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Done\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 11,\n  \"title\": \"Verify Postman Documentation (Updated)\",\n  \"description\": \"Updated details and cleared assignee.\",\n  \"status\": \"Done\",\n  \"deadline\": null,\n  \"assignee_id\": null,\n  \"assignee\": null,\n  \"created_at\": \"2026-12-31T13:54:19.742363Z\",\n  \"updated_at\": \"2026-12-31T13:54:19.969426Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/99999/status"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Done\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Task not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status updated to Done', () => {",
+                  "  pm.expect(pm.response.json().status).to.eql('Done');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Delete a task by ID. Returns `204 No Content`."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/{{task_id}}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/99999"
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Task not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chatbot (Bonus AI)",
+      "item": [
+        {
+          "name": "Ask Unfinished Tasks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Ask MoonTask AI Assistant (Gemini Function Calling): \"Tampilkan semua task yang statusnya belum selesai.\"\n\n**Requires Bearer Token** and `GEMINI_API_KEY` in `.env`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tampilkan semua task yang statusnya belum selesai.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tampilkan semua task yang statusnya belum selesai.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reply\": \"Berikut adalah daftar semua task yang belum selesai:\\n\\n- Fix Login Session Redirect (Todo) - Deadline: 2026-12-29 - Assignee: Andi Wijaya\\n- Audit PostgreSQL Query Performance (In Progress) - Deadline: 2026-12-30 - Assignee: Budi Santoso\\n- Finalize API Documentation (In Progress) - Deadline: 2026-12-31 - Assignee: Budi Santoso\\n- Build Kanban Board UI (In Progress) - Deadline: 2027-01-02 - Assignee: Siti Rahma\\n- Integrate AI Chatbot Assistant (Todo) - Deadline: 2027-01-03 - Assignee: Budi Santoso\\n- Draft Team Onboarding Guide (Todo) - Deadline: 2027-01-06 - Assignee: Unassigned\\n- Prepare Docker Compose Deployment (Todo) - Deadline: No deadline - Assignee: Admin\",\n  \"tools_used\": [\n    \"list_tasks\"\n  ]\n}"
+            },
+            {
+              "name": "503 Service Unavailable — API Key Missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tampilkan semua task yang statusnya belum selesai.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"AI chatbot is not configured. Set GEMINI_API_KEY in .env.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response contains reply and tools_used', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tools_used).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask Completed Count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Ask MoonTask AI Assistant (Gemini Function Calling): \"Berapa jumlah task yang sudah selesai?\"\n\n**Requires Bearer Token** and `GEMINI_API_KEY` in `.env`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Berapa jumlah task yang sudah selesai?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Berapa jumlah task yang sudah selesai?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reply\": \"Jumlah task yang sudah selesai adalah 3 task.\",\n  \"tools_used\": [\n    \"get_task_statistics\"\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response contains reply and tools_used', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tools_used).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask Tasks Due Today",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Ask MoonTask AI Assistant (Gemini Function Calling): \"Tugas apa saja yang deadlinenya hari ini?\"\n\n**Requires Bearer Token** and `GEMINI_API_KEY` in `.env`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reply\": \"Berikut adalah daftar tugas yang deadlinenya hari ini (31 Desember 2026):\\n\\n- Finalize API Documentation - Status: In Progress, Ditugaskan kepada: Budi Santoso\\n- Design Database Schema - Status: Done, Ditugaskan kepada: Siti Rahma\",\n  \"tools_used\": [\n    \"list_tasks\"\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response contains reply and tools_used', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tools_used).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask Task Assignee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Ask MoonTask AI Assistant (Gemini Function Calling): \"Siapa assignee dari task Build Kanban Board UI?\"\n\n**Requires Bearer Token** and `GEMINI_API_KEY` in `.env`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Siapa assignee dari task Build Kanban Board UI?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Siapa assignee dari task Build Kanban Board UI?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"reply\": \"Assignee dari task Build Kanban Board UI adalah Siti Rahma.\",\n  \"tools_used\": [\n    \"get_task_details\"\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response contains reply and tools_used', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.tools_used).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
