@@ -1,0 +1,68 @@
+name: Sync Vercel Deployments
+
+on:
+  repository_dispatch:
+    types:
+      - vercel.deployment.success
+      - vercel.deployment.error
+
+permissions:
+  deployments: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record deployment in GitHub Deployments
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const payload = context.payload.client_payload ?? {};
+            const action = context.payload.action ?? "";
+            const isSuccess = action === "vercel.deployment.success";
+
+            const ensureHttps = (value) => {
+              if (!value || typeof value !== "string") return undefined;
+              return value.startsWith("http://") || value.startsWith("https://")
+                ? value
+                : `https://${value}`;
+            };
+
+            const aliases = Array.isArray(payload.alias) ? payload.alias : [];
+            const preferredAlias = aliases.includes("moontasks.vercel.app")
+              ? "moontasks.vercel.app"
+              : aliases[0];
+            const environmentUrl = ensureHttps(preferredAlias) ?? ensureHttps(payload.url);
+            const deploymentUrl = ensureHttps(payload.url) ?? environmentUrl;
+            const environment = payload.environment || "production";
+            const ref = payload.git?.sha || context.sha;
+
+            const { data: deployment } = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref,
+              environment,
+              auto_merge: false,
+              required_contexts: [],
+              description: `Vercel ${environment} deployment`,
+              transient_environment: environment !== "production",
+              production_environment: environment === "production",
+            });
+
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: deployment.id,
+              state: isSuccess ? "success" : "failure",
+              environment,
+              environment_url: isSuccess ? environmentUrl : undefined,
+              log_url: deploymentUrl,
+              description: isSuccess
+                ? "Deployed to Vercel successfully"
+                : "Vercel deployment failed",
+              auto_inactive: true,
+            });
+
+            core.info(
+              `Synced ${environment} deployment ${deployment.id} (${isSuccess ? "success" : "failure"}) -> ${environmentUrl ?? "n/a"}`,
+            );
