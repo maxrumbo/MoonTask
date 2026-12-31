@@ -1,41 +1,30 @@
 name: Sync Vercel Deployments
 
 on:
-  repository_dispatch:
-    types:
-      - vercel.deployment.success
-      - vercel.deployment.error
+  status:
 
 permissions:
   deployments: write
 
 jobs:
   sync:
+    if: >-
+      github.event.context == 'Vercel' &&
+      (github.event.state == 'success' || github.event.state == 'failure' || github.event.state == 'error')
     runs-on: ubuntu-latest
     steps:
       - name: Record deployment in GitHub Deployments
         uses: actions/github-script@v7
         with:
           script: |
-            const payload = context.payload.client_payload ?? {};
-            const action = context.payload.action ?? "";
-            const isSuccess = action === "vercel.deployment.success";
-
-            const ensureHttps = (value) => {
-              if (!value || typeof value !== "string") return undefined;
-              return value.startsWith("http://") || value.startsWith("https://")
-                ? value
-                : `https://${value}`;
-            };
-
-            const aliases = Array.isArray(payload.alias) ? payload.alias : [];
-            const preferredAlias = aliases.includes("moontasks.vercel.app")
-              ? "moontasks.vercel.app"
-              : aliases[0];
-            const environmentUrl = ensureHttps(preferredAlias) ?? ensureHttps(payload.url);
-            const deploymentUrl = ensureHttps(payload.url) ?? environmentUrl;
-            const environment = payload.environment || "production";
-            const ref = payload.git?.sha || context.sha;
+            const payload = context.payload;
+            const isSuccess = payload.state === "success";
+            const defaultBranch = payload.repository?.default_branch ?? "main";
+            const branches = Array.isArray(payload.branches) ? payload.branches : [];
+            const isProduction = branches.some((b) => b.name === defaultBranch);
+            const environment = isProduction ? "production" : "preview";
+            const ref = payload.sha || context.sha;
+            const environmentUrl = isProduction ? "https://moontasks.vercel.app" : undefined;
 
             const { data: deployment } = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
@@ -45,8 +34,8 @@ jobs:
               auto_merge: false,
               required_contexts: [],
               description: `Vercel ${environment} deployment`,
-              transient_environment: environment !== "production",
-              production_environment: environment === "production",
+              transient_environment: !isProduction,
+              production_environment: isProduction,
             });
 
             await github.rest.repos.createDeploymentStatus({
@@ -56,13 +45,11 @@ jobs:
               state: isSuccess ? "success" : "failure",
               environment,
               environment_url: isSuccess ? environmentUrl : undefined,
-              log_url: deploymentUrl,
-              description: isSuccess
-                ? "Deployed to Vercel successfully"
-                : "Vercel deployment failed",
+              log_url: payload.target_url || undefined,
+              description: payload.description || (isSuccess ? "Deployed to Vercel" : "Vercel deployment failed"),
               auto_inactive: true,
             });
 
             core.info(
-              `Synced ${environment} deployment ${deployment.id} (${isSuccess ? "success" : "failure"}) -> ${environmentUrl ?? "n/a"}`,
+              `Synced ${environment} deployment ${deployment.id} (${isSuccess ? "success" : "failure"}) for ${ref.slice(0, 7)}`,
             );
