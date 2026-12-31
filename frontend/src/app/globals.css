@@ -99,7 +99,9 @@ body {
 
 /* Responsive data table with container query stacking */
 .task-table-region {
-  overflow-x: auto;
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(580px, 70dvh);
   container-type: inline-size;
 }
 
