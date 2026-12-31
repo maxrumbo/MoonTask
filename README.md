@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="./frontend/src/app/icon.svg" alt="MoonTask" width="38" height="38" align="absmiddle" />  MoonTask</h1>
   <p><strong>Simple Task Management App</strong> — Next.js, FastAPI, PostgreSQL & Gemini AI Assistant</p>
-  <p><sub>Technical Test — Fullstack Developer Intern (Moonlay Technologies)</sub></p>
+  <p><sub>Technical Test — Fullstack Developer Intern (Moonlay Technologies) · Live Frontend: <a href="https://moontasks.vercel.app">moontasks.vercel.app</a></sub></p>
   <p>
     <a href="#tampilan-aplikasi">Tampilan</a> •
     <a href="#arsitektur-sistem">Arsitektur</a> •
