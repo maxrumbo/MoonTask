@@ -1,11 +1,18 @@
 from collections.abc import Generator
+from typing import Any
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import settings
 
-engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+db_url = settings.sqlalchemy_database_url
+engine_kwargs: dict[str, Any] = {"pool_pre_ping": True}
+if db_url.startswith("postgresql"):
+    engine_kwargs["pool_recycle"] = 300
+    engine_kwargs["connect_args"] = {"prepare_threshold": None}
+
+engine = create_engine(db_url, **engine_kwargs)
 SessionLocal = sessionmaker(
     bind=engine,
     autocommit=False,

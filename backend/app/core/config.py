@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     GEMINI_FALLBACK_MODELS: str = "gemini-3.1-flash-lite,gemini-flash-lite-latest"
 
     @property
+    def sqlalchemy_database_url(self) -> str:
+        url = self.DATABASE_URL.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
+    @property
     def gemini_models_chain(self) -> list[str]:
         candidates = [self.GEMINI_MODEL.strip()] + [
             m.strip() for m in self.GEMINI_FALLBACK_MODELS.split(",") if m.strip()
